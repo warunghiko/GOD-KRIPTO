@@ -1,0 +1,17 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.11.1" }
+      - run: unzip -o cryptonix-native.zip
+      - run: gradle -p cryptonix assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cryptonix-apk
+          path: cryptonix/app/build/outputs/apk/debug/*.apk
